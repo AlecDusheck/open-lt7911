@@ -194,6 +194,10 @@ void host_event_poll(void)
 {
     uint8_t ev;
 
+    if (HOST_CMD == HOST_CMD_REPLUG) {
+        HOST_CMD = 0;
+        pd0_recovery_req = 1; /* pd0_error_recovery */
+    }
     if (sys_event_is_pending() == 1 && !irq_pulse_active) {
         ev = sys_event_get();
         sys_event_clear();
