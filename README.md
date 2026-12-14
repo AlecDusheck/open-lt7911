@@ -3,13 +3,12 @@
 A open source implementation of the firmware for the Lontium LT7911EXC USB-C/DisplayPort to MIPI CSI-2 video bridge, written in C for the chip's 8051
 core and built with [SDCC](https://sdcc.sourceforge.net/).
 
-This project provides a firmware reimplementation based on the LT7911EXC's hardware architecture, register interfaces, and expected device behavior. It is intended to serve as a functional, understandable, and modifiable reference for operating the chip without relying on the manufacturer's firmware.
+This is a firmware reimplementation based on the LT7911EXC's architecture, registers, etc. View this as a functional, understandable, and modifiable reference without relying on the manufacturer's firmware.
 
-It receives DisplayPort over USB-C (DP Alt Mode, with USB Power Delivery on the data port and pass-through from a
-second power port), serves the EDID, and sends the video out over MIPI. A host talks to it over I2C: the status
-registers, the interrupt pin and the flash layout are described in `firmware/regs.h`.
+It receives DisplayPort over USB-C (DP Alt Mode/PD on the data port and pass-through from a
+second power port), serves the EDID, and sends the video out over MIPI. A host talks to it over I2C: see `firmware/regs.h` for register details.
 
-The implementation has been tested and validated on LT7911EXC hardware. While it provides the core functionality required to operate the device, its behavior and feature coverage may differ from the manufacturer's firmware. It is intended as a reference implementation rather than a drop-in, feature-identical replacement.
+open-lt7911 has been validated on LT7911EXC hardware. While it provides core functionality, its behavior and feature coverage **may** differ from the manufacturer's firmware. It is intended as a reference implementation rather than a drop-in replacement.
 
 ## Build
 
@@ -25,7 +24,7 @@ The build fails if the image does not fit the flash or if the worst-case stack d
 `build.env` holds the firmware version and the default identity (USB IDs, EDID manufacturer, product, serial and
 monitor name). Another flake can build with its own identity through `lib.firmware { pkgs, edid, usb }`.
 
-### Without Nix
+### Without Nix (not recommended)
 
 With SDCC installed, a quick build in `firmware/` with `build.env`'s default identity hardcoded (the EDID name is
 "Gemba Edge" as 13 bytes, padded with a newline and spaces):
@@ -47,8 +46,10 @@ sdcc $cflags --nostdlib --code-size 0xFFFC --iram-size 0x100 --xram-loc 0x0001 -
 makebin -p -s 65536 fw.ihx fw.bin
 ```
 
-This skips the Nix build's stack-depth and input checks; `nix build` is the real one.
+This skips the Nix build's stack-depth and input checks; please just use Nix.
 
 ## Licence
 
 GPL-2.0-only; see [LICENSE](LICENSE). The image links SDCC's runtime library, which is GPL with a linking exception.
+
+I may be open to changing the license to something more permissive in the future. 
