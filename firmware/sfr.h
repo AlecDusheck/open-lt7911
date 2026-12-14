@@ -39,4 +39,9 @@ __sfr __at(0x91) SFR_91;
 __sfr __at(0xE8) SFR_E8;
 __sfr __at(0xF8) SFR_F8;
 
+/* The high byte of a MOVX @Ri address (MPAGE on DesignWare DW8051-style
+ * cores; not P2). SDCC's start-up copies the initial values of XRAM
+ * variables with MOVX @Ri through _XPAGE. */
+__sfr __at(0x92) _XPAGE;
+
 #endif
