@@ -10,6 +10,19 @@ second power port), serves the EDID, and sends the video out over MIPI. A host t
 
 open-lt7911 has been validated on LT7911EXC hardware. While it provides core functionality, its behavior and feature coverage **may** differ from the manufacturer's firmware. It is intended as a reference implementation rather than a drop-in replacement.
 
+## Non-factory features
+
+What this firmware does that the manufacturer's does not:
+
+| Feature | What it does | Where |
+|---|---|---|
+| Adaptive-Sync (variable refresh) | The DPCD advertises MSA timing ignored and Adaptive-Sync SDP, so a source may stretch frames. The stable state rides out recovery-lock losses while the stream clock holds within 1/256 of its value at lock. With a continuous-frequency range in the EDID, macOS offers variable refresh down to 1 Hz. | `dprx.c`, `dprx_aux.c`; ridden-out losses counted at E0:9F |
+| Host OS marker | Latches two DP-AUX requests that only Apple DCP hosts (Mac, iPad, Asahi) make at link bring-up: an I²C-over-AUX probe of DisplayID (0x52) and a native read of DPCD 0x0303C. 0x83 means an Apple host. | E0:A8, cleared on unplug |
+| Software replug | A host command runs a Type-C ErrorRecovery on the data port, so the source detaches and attaches again without touching the cable. | Write `HOST_CMD_REPLUG` (0x01) to E0:B1 |
+| Build-time identity | The firmware version, the USB IDs in PD Discover Identity, and the built-in EDID's manufacturer, product, serial and name come from `build.env`. | `build.env`, `lib.firmware` |
+| HPD in any power role | DP Configure raises HPD whether the bridge is the power source or sink. | `pd_vdm.c` |
+| No Nintendo Switch dock protocol | The dock VDMs (VID 057e) are gone. | `pd_vdm.c` |
+
 ## Build
 
 With [Nix](https://nixos.org/):
