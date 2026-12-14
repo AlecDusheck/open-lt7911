@@ -489,6 +489,7 @@ __xdata __at(0xE0A3) volatile uint8_t R_E0_A3;
 __xdata __at(0xE0A4) volatile uint8_t HOST_COLOR_SPACE; /* colour-space code 0/1/2 */
 __xdata __at(0xE0A5) volatile uint8_t R_E0_A5;
 __xdata __at(0xE0A6) volatile uint8_t R_E0_A6;
+__xdata __at(0xE09F) volatile uint8_t HOST_PCR_RIDDEN; /* recovery-lock losses STABLE rode out, the stream clock holding (Adaptive-Sync), wrapping */
 __xdata __at(0xE0A8) volatile uint8_t HOST_MARKER; /* host marker (host_marker_publish) */
 __xdata __at(0xE0AA) volatile uint8_t R_E0_AA;
 __xdata __at(0xE0AB) volatile uint8_t R_E0_AB;
@@ -497,6 +498,8 @@ __xdata __at(0xE0AE) volatile uint8_t HOST_RX_STATE; /* mirror of rx_state; the 
 __xdata __at(0xE0AF) volatile uint8_t HOST_TX_STATE; /* mirror of tx_state */
 __xdata __at(0xE0B0) volatile uint8_t HOST_MIPI_GATE; /* host to MCU: MIPI output gate */
 __xdata __at(0xE0B1) volatile uint8_t HOST_AUDIO_GATE; /* host to MCU: audio output gate */
+__xdata __at(0xE0B1) volatile uint8_t HOST_CMD; /* host to MCU: a command, cleared when taken (HOST_CMD_*); HOST_AUDIO_GATE's byte, which no build honours (audio_host_gate_en 0) */
+#define HOST_CMD_REPLUG 0x01 /* Type-C ErrorRecovery on the data port: the source detaches and attaches again */
 
 /* E1: Read at boot and by the HPD code; E1:02 bits 3:0 look like a board strap. */
 __xdata __at(0xE102) volatile uint8_t R_E1_02;

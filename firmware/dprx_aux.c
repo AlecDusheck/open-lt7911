@@ -498,7 +498,9 @@ uint8_t dpcd_ext_caps_on(void)
     return dpcd_ext_caps;
 }
 
+/* The receiver's DPCD. Caps bit 0 (MSA timing ignored, Adaptive-Sync SDP) lets
+ * a source vary the vertical blanking frame to frame: Adaptive-Sync. */
 void dpcd_init_default(void)
 {
-    dpcd_init(0);
+    dpcd_init(0x01);
 }

@@ -10,6 +10,19 @@ second power port), serves the EDID, and sends the video out over MIPI. A host t
 
 open-lt7911 has been validated on LT7911EXC hardware. While it provides core functionality, its behavior and feature coverage **may** differ from the manufacturer's firmware. It is intended as a reference implementation rather than a drop-in replacement.
 
+## Non-factory features
+
+Features I've written that I know the stock firmware does not have. The list is not exhaustive.
+
+| Feature | What it does | Where |
+|---|---|---|
+| Variable refresh | The computer can send a new frame only when the screen changes, down to one frame a second. The stock firmware drops the video when frame timing varies. | `dprx.c` |
+| Host OS marker | Tells the host whether the source is an Apple device (Mac or iPad). | Register E0:A8 (0x83 means Apple) |
+| Software replug | The host can make the computer disconnect and reconnect, as if the cable were pulled. | Write 0x01 to register E0:B1 |
+| Your own identity | The firmware version, USB IDs and display name are set at build time. | `build.env` |
+| Video in any power role | Video starts whether the bridge is charging the computer or charged by it. | `pd_vdm.c` |
+| No Nintendo Switch dock mode | The stock firmware's Switch dock protocol is removed. | `pd_vdm.c` |
+
 ## Build
 
 With [Nix](https://nixos.org/):

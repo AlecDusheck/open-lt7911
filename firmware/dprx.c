@@ -33,7 +33,7 @@
  *
  * Going back: unplug (rx_plug) -> 2; from 6 on, a retrain request from INT0
  * (rx_retrain_req) -> 5; from B on, a colour space or MSA change -> A; in D, a lost
- * pixel clock -> A (rx_events). INT0 (isr.c) also calls rx_eq_enable, rx_reset_assert,
+ * pixel clock lock whose stream clock also moved -> A (rx_events). INT0 (isr.c) also calls rx_eq_enable, rx_reset_assert,
  * rx_fec_enable, rx_eq_retry_set and rx_lane_count_read.
  *
  * Registers: the DP RX core and DPCD/AUX side (C0..C4, CB, CD), the PHY and
@@ -44,6 +44,12 @@
 #include "fw.h"
 
 /* ---- RX state machine ---- */
+
+/* The stream clock when the recovery locked, the reference rx_pclk_held()
+ * compares against. */
+static uint32_t pclk_ref_khz;
+static uint32_t dp_in_khz(void) __reentrant;
+static uint8_t rx_pclk_held(void) __reentrant;
 
 /* First pass in the current state: test and clear rx_restart_req. */
 static bool rx_entry(void)
@@ -232,6 +238,7 @@ void rx_state_machine(void)
             rx_pixel_clock();
         if (rx_pcr_stable() != 1)
             return;
+        pclk_ref_khz = dp_in_khz();
         rx_pclk_e297_bit7_clear();
         set_rx_state(RX_STATE_STABLE);
         break;
@@ -267,8 +274,12 @@ void rx_events(void)
             target = RX_STATE_MSA;
     }
     if (rx_state >= RX_STATE_STABLE && target >= RX_STATE_STABLE) {
-        if (!rx_pcr_locked())
-            target = RX_STATE_MSA;
+        if (!rx_pcr_locked()) {
+            if (rx_pclk_held())
+                HOST_PCR_RIDDEN++;
+            else
+                target = RX_STATE_MSA;
+        }
         test_sink_crc_start();
     }
     if (rx_state >= RX_STATE_STABLE && irq_pending(4) == 1) {
@@ -320,6 +331,28 @@ void rx_plug(void)
 }
 
 /* ---- Link, PHY and clock setup ---- */
+
+/* The measured stream clock in kHz: C1:FB bits 3..0, C1:FC, C1:FD. */
+static uint32_t dp_in_khz(void) __reentrant
+{
+    uint32_t khz;
+
+    khz = (uint32_t)(R_C1_FB & 0x0F) << 16;
+    khz += (uint16_t)R_C1_FC << 8;
+    khz += R_C1_FD;
+    return khz;
+}
+
+/* The stream clock is within 1/256 of its value at lock. Under Adaptive-Sync
+ * the recovery lock (C1:E5 bit 7) comes and goes many times a second while
+ * the stream clock holds; a clock that moved needs the recovery again. */
+static uint8_t rx_pclk_held(void) __reentrant
+{
+    uint32_t khz = dp_in_khz();
+    uint32_t d = khz > pclk_ref_khz ? khz - pclk_ref_khz : pclk_ref_khz - khz;
+
+    return pclk_ref_khz != 0 && d < (pclk_ref_khz >> 8);
+}
 
 /* Pixel-clock bands for rx_pixel_clock(): a measured clock strictly inside
  * (lo, hi) kHz selects the divider settings written to E2:97, E2:98 and
