@@ -12,7 +12,7 @@ open-lt7911 has been validated on LT7911EXC hardware. While it provides core fun
 
 ## Non-factory features
 
-What this firmware does that the manufacturer's does not:
+Features I've written that I know the stock firmware does not have. The list is not exhaustive.
 
 | Feature | What it does | Where |
 |---|---|---|
